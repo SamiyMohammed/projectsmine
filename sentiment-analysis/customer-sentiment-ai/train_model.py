@@ -6,8 +6,8 @@ from sklearn.metrics import accuracy_score, classification_report
 from sklearn.model_selection import train_test_split
 
 # 1. Load the balanced CSV
-print("Loading balanced_customer_reviews.csv...")
-df = pd.read_csv("balanced_customer_reviews.csv")
+print("combined_reviews.csv...")
+df = pd.read_csv("combined_reviews.csv")
 
 # 2. Map text labels to numbers
 label_map = {"negative": 0, "neutral": 1, "positive": 2}
@@ -43,3 +43,6 @@ print(f"Test Accuracy: {accuracy_score(y_test, test_predictions) * 100:.2f}%")
 
 print("\nClassification Report (Test Set):")
 print(classification_report(y_test, test_predictions, target_names=["Negative", "Neutral", "Positive"]))
+
+import joblib
+joblib.dump(model, "sentiment_model.joblib")
