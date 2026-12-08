@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# ---------- Configuration ----------
+#       Configuration 
 RANDOM_SEED = 42          # Makes the "random" data identical every run
 N_ROWS = 1000             # Number of simulated transactions
 RAW_CSV = Path("data/raw_sales.csv")
@@ -16,7 +16,7 @@ DB_PATH = Path("data/sales.db")
 rng = np.random.default_rng(RANDOM_SEED)
 
 
-# ---------- 1. EXTRACT: simulate messy raw data ----------
+#   1. EXTRACT: simulate messy raw data  
 def generate_raw_data(n_rows: int) -> pd.DataFrame:
     """Create a fake sales table with realistic problems baked in."""
     products = ["Laptop", "Monitor", "Keyboard", "Mouse", "Headset"]
@@ -41,7 +41,7 @@ def generate_raw_data(n_rows: int) -> pd.DataFrame:
         "sales_rep": rng.choice(reps, n_rows),
     })
 
-    # Problem 1: inconsistent text (extra spaces and ALL CAPS) in ~15% of regions
+    # Problem 1: inconsistent text (extra spaces and ALL CAPS) 
     messy = rng.random(n_rows) < 0.15
     df.loc[messy, "region"] = df.loc[messy, "region"].str.upper() + " "
 
@@ -49,14 +49,14 @@ def generate_raw_data(n_rows: int) -> pd.DataFrame:
     for col, fraction in [("customer_id", 0.05), ("unit_price", 0.03), ("sales_rep", 0.04)]:
         df.loc[rng.random(n_rows) < fraction, col] = np.nan
 
-    # Problem 3: duplicate rows (about 3% of the data gets copied)
+    # Problem 3: duplicate rows
     duplicates = df.sample(frac=0.03, random_state=RANDOM_SEED)
     df = pd.concat([df, duplicates], ignore_index=True)
 
     return df
 
 
-# ---------- 2. TRANSFORM: clean the data ----------
+#  2. TRANSFORM: clean the data 
 def clean_data(raw: pd.DataFrame) -> pd.DataFrame:
     """Fix formatting, handle missing values, and remove duplicates."""
     print(f"Raw rows received:        {len(raw)}")
@@ -94,7 +94,7 @@ def clean_data(raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-# ---------- 3. LOAD: write to a local SQLite database ----------
+#  3. LOAD: write to a local SQLite database  
 def load_to_sqlite(df: pd.DataFrame, db_path: Path) -> None:
     """Save the cleaned DataFrame as a table called 'sales'."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -107,7 +107,7 @@ def load_to_sqlite(df: pd.DataFrame, db_path: Path) -> None:
     print(f"Loaded {len(df)} rows into '{db_path}' (table: sales)")
 
 
-# ---------- 4. VERIFY: query the database to confirm it worked ----------
+#   4. VERIFY: query the database to confirm it worked 
 def verify_database(db_path: Path) -> None:
     conn = sqlite3.connect(db_path)
     try:
@@ -128,7 +128,7 @@ def verify_database(db_path: Path) -> None:
         conn.close()
 
 
-# ---------- Run the pipeline ----------
+#  Run the pipeline  
 if __name__ == "__main__":
     raw_df = generate_raw_data(N_ROWS)
     RAW_CSV.parent.mkdir(parents=True, exist_ok=True)
